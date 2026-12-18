@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>بازی جمله‌سازی فارسی</title>
+
+<style>
+@font-face {
+    font-family: 'MjFaraz';
+    src: url('Mj_Faraz.ttf') format('truetype');
+    font-display: swap;
+}
+
+:root {
+    --blue: #4778bd;
+    --blue-dark: #315d9b;
+    --green: #20a464;
+    --red: #e34d4d;
+    --text: #26364a;
+    --muted: #718096;
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 18px 12px 30px;
+    background: linear-gradient(145deg, #edf4ff, #f8faff);
+    color: var(--text);
+    font-family: 'MjFaraz', Tahoma, sans-serif;
+    font-size: 19px;
+}
+
+button, select {
+    font-family: inherit;
+}
+
+.container {
+    max-width: 720px;
+    margin: auto;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.header h1 {
+    color: var(--blue-dark);
+    font-size: 30px;
+    margin: 5px 0;
+}
+
+.header p {
+    color: var(--muted);
+    margin: 8px 0;
+    font-size: 19px;
+}
+
+.panel {
+    background: white;
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 7px 25px #29466d12;
+    margin-bottom: 16px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.section-title {
+    font-size: 23px;
+    font-weight: bold;
+    margin-bottom: 14px;
+    color: var(--blue-dark);
+}
+
+select {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #dce7f7;
+    border-radius: 13px;
+    font-size: 21px;
+    color: var(--text);
+    background: #f9fbff;
+    outline: none;
+}
+
+.primary-btn, .secondary-btn {
+    border: none;
+    border-radius: 13px;
+    padding: 15px 18px;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.primary-btn {
+    background: var(--blue);
+    color: white;
+    box-shadow: 0 4px 10px #4778bd30;
+}
+
+.secondary-btn {
+    background: #edf2f8;
+    color: #40546e;
+}
+
+.full-btn {
+    width: 100%;
+    margin-top: 17px;
+}
+
+.top-actions {
+    display: flex;
+    gap: 9px;
+    margin-bottom: 14px;
+}
+
+.top-actions button {
+    flex: 1;
+    font-size: 17px;
+    padding: 11px 8px;
+}
+
+.progress {
+    height: 7px;
+    background: #e8eef7;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 12px 0 18px;
+}
+
+.progress span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--green);
+    transition: width .3s;
+}
+
+.instruction {
+    text-align: center;
+    color: var(--muted);
+    font-size: 19px;
+    margin: 12px 0 20px;
+}
+
+.word-zone {
+    min-height: 150px;
+    padding: 17px 12px;
+    background: linear-gradient(145deg, #f8faff, #f0f5fc);
+    border: 2px dashed #d4dfef;
+    border-radius: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+    direction: rtl;
+}
+
+.word-zone.dragging {
+    background: #edf4ff;
+    border-color: var(--blue);
+}
+
+.word-card {
+    position: relative;
+    border: 1px solid #d5e1f1;
+    background: linear-gradient(145deg, #ffffff, #f8fbff);
+    color: #294d7d;
+    border-radius: 14px;
+    padding: 16px 22px;
+    min-height: 70px;
+    font-size: 30px;
+    font-family: "MjFaraz", Tahoma, sans-serif;
+    line-height: 1.8;
+    box-shadow: 0 4px 0 #dce6f3, 0 6px 13px #29466d12;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+}
+
+.word-card.drag-source {
+    opacity: .16;
+    transform: scale(.94);
+    box-shadow: none;
+}
+
+.drop-marker {
+    width: 5px;
+    height: 60px;
+    flex: 0 0 5px;
+    background: var(--blue);
+    border-radius: 10px;
+    box-shadow: 0 0 0 4px #4778bd20;
+    pointer-events: none;
+}
+
+.drag-ghost {
+    position: fixed;
+    z-index: 99999;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(1.08) rotate(-2deg);
+    opacity: .99;
+    box-shadow: 0 13px 28px #172f5050;
+    background: white;
+    border: 2px solid var(--blue);
+    border-radius: 14px;
+    padding: 16px 22px;
+    min-height: 70px;
+    font-size: 30px;
+    color: #294d7d;
+    white-space: nowrap;
+}
+
+.controls {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.controls button {
+    flex: 1;
+}
+
+.feedback {
+    min-height: 32px;
+    text-align: center;
+    margin-top: 15px;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.correct {
+    color: var(--green);
+}
+
+.wrong {
+    color: var(--red);
+}
+
+.flash-correct {
+    animation: greenFlash .2s ease;
+}
+
+.flash-wrong {
+    animation: redFlash .2s ease;
+}
+
+@keyframes greenFlash {
+    0%, 100% { background-color: #f5f8fd; }
+    50% { background-color: #baf2d1; }
+}
+
+@keyframes redFlash {
+    0%, 100% { background-color: #f5f8fd; }
+    50% { background-color: #ffd0d0; }
+}
+
+.footer {
+    text-align: center;
+    color: #9aa8b8;
+    font-size: 15px;
+    margin-top: 20px;
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 10px 8px 22px;
+    }
+
+    .panel {
+        padding: 15px;
+        border-radius: 18px;
+    }
+
+    .header h1 {
+        font-size: 25px;
+    }
+
+    .word-zone {
+        gap: 11px;
+        padding: 13px 8px;
+    }
+
+    .word-card, .drag-ghost {
+        font-size: 28px;
+        padding: 15px 20px;
+        min-height: 66px;
+    }
+
+    .section-title {
+        font-size: 21px;
+    }
+
+    .controls button {
+        font-size: 18px;
+        padding: 12px 7px;
+    }
+}
+</style>
+</head>
+
+<script data-goatcounter="https://jomoratab.goatcounter.com/count"
+async src="//gc.zgo.at/count.js"></script>
+
+<body>
+
+<div class="container">
+
+<header class="header">
+    <h1>🌟 بازی جمله‌سازی</h1>
+    <p>کلمه‌ها را مرتب کن و جمله بساز.</p>
+</header>
+
+<section id="selectPage" class="panel">
+    <div class="section-title">
+        آخرین نشانه‌ای را که یاد گرفته‌ای انتخاب کن:
+    </div>
+
+    <select id="signSelect">
+        <option value="">انتخاب نشانه</option>
+    </select>
+
+    <button id="startBtn" class="primary-btn full-btn">
+        شروع بازی
+    </button>
+</section>
+
+<section id="gamePage" class="hidden">
+
+    <div class="top-actions">
+        <button id="backBtn" class="secondary-btn">↩ بازگشت</button>
+        <button id="newSentenceBtn" class="secondary-btn">جمله بعدی ↻</button>
+    </div>
+
+    <div class="panel">
+
+        <div class="section-title" id="gameTitle">جمله‌سازی</div>
+
+        <div class="progress">
+            <span id="progressBar"></span>
+        </div>
+
+        <div class="instruction">
+            کلمه‌ها را بکش و در جای درست رها کن.
+        </div>
+
+        <div id="wordArea" class="word-zone"></div>
+
+        <div class="controls">
+            <button id="checkBtn" class="primary-btn">بررسی پاسخ ✓</button>
+            <button id="resetBtn" class="secondary-btn">به‌هم‌ریختن دوباره</button>
+        </div>
+
+        <div id="feedback" class="feedback"></div>
+
+    </div>
+</section>
+
+<div class="footer">بازی آموزشی فارسی پایه اول</div>
+
+</div>
+
+<script>
+
+/* فهرست نشانه‌ها */
+
+const signs = [
+    "د","م","س","او","ت","ر","ن","ای","ز","اِ",
+    "ش","ی","ه‍","ک","و","پ","گ","ف","خ","ق",
+    "ل","ج","چ","ژ","ع","غ","ح","ض","ظ"
+];
+
+
+/* بانک جمله‌ها */
+
+const sentenceBank = {
+
+    "د": [
+        "بابا آب داد."
+    ],
+
+    "م": [
+        "بابا بامداد آمَد.",
+        "داماد با ما آمَد."
+    ],
+
+    "س": [
+        "سام با اَسب آمَد.",
+        "بابا با داس آمَد.",
+        "بابا با سَبَد آمَد."
+    ],
+
+    "او": [
+        "او آمَد.",
+        "اَسب بَدبو بود.",
+        "او مَسموم بود."
+    ],
+
+    "ت": [
+        "دوستَم آمد.",
+        "او سوت داد.",
+        "بابا با دَست تاب بَست.",
+        "با اَسب آمَدَم.",
+        "سَبَد دَستَم بود."
+    ],
+
+    "ر": [
+        "راسو بَدبو است.",
+        "بَرادَرَم را دوست دارَم.",
+        "دوستَم دَر سَرما آمد.",
+        "مار تَرس دارَد.",
+        "او دَرس دارَد.",
+        "اَبر با باد آمد.",
+        "بابا دارو دارد.",
+        "مادر با بابا آمد.",
+        "مادَرَم را دوست دارَم.",
+        "بابا سَردَرد دارَد.",
+        "مار آرام آمد.",
+        "روستا دور بود."
+    ],
+
+    "ن": [
+        "نادان اَدب نَدارد.",
+        "مامان نان دارد.",
+        "آسمان ابر دارد.",
+        "دندانَم دَرد دارد.",
+        "آب سَرد نَبود.",
+        "من اَنار دوست دارم.",
+        "باران را دوست دارم.",
+        "مَن در باران آمدَم.",
+        "دَرد دَرمان دارد.",
+        "مامان دامَن دارد.",
+        "دانا بااَدَب است."
+    ],
+
+    "ای": [
+        "امیر در سبد سیب دارد.",
+        "امین در سینی اَنار دارد.",
+        "باران می‌بارَد.",
+        "ایرانَم را دوست دارم.",
+        "ایرانی بیدار است.",
+        "سینا ایرانی است.",
+        "ایران دیدَنی است.",
+        "ما اَسب داریم.",
+        "من درس می‌دانم.",
+        "من در را می‌بَندَم."
+    ],
+
+    "ز": [
+        "مادر اَز بازار آمد.",
+        "اسب زیبا است.",
+        "آن دامَن زَرد نیست.",
+        "من دامَن می‌دوزَم.",
+        "سیب‌زَمینی در تَرازو بود.",
+        "زَمین زیبا است.",
+        "باران اَز ابر می‌بارَد.",
+        "نازَنین نماز را دوست دارد."
+    ]
+
+};
+
+
+/* عناصر صفحه و متغیرها */
+
+const selectPage = document.getElementById("selectPage");
+const gamePage = document.getElementById("gamePage");
+const signSelect = document.getElementById("signSelect");
+const wordArea = document.getElementById("wordArea");
+const feedback = document.getElementById("feedback");
+const progressBar = document.getElementById("progressBar");
+const gameTitle = document.getElementById("gameTitle");
+
+let currentSign = "";
+let currentSentence = "";
+let currentWords = [];
+let words = [];
+let activeDrag = null;
+let dropMarker = null;
+let nextTimer = null;
+let isChecking = false;
+
+/* جمله‌های استفاده‌شده در دور فعلی */
+let usedSentences = [];
+
+
+/* ساخت فهرست نشانه‌ها */
+
+signs.forEach(sign => {
+    const option = document.createElement("option");
+    option.value = sign;
+    option.textContent = sign;
+    signSelect.appendChild(option);
+});
+
+
+/* انتخاب جمله از نشانه فعلی و نشانه‌های قبلی */
+
+function chooseSentence(sign) {
+
+    const signIndex = signs.indexOf(sign);
+
+    const availableSentences = [
+        ...new Set(
+            signs
+                .slice(0, signIndex + 1)
+                .flatMap(s => sentenceBank[s] || [])
+        )
+    ];
+
+    if (availableSentences.length === 0) return "";
+
+    let remaining = availableSentences.filter(
+        sentence => !usedSentences.includes(sentence)
+    );
+
+    if (remaining.length === 0) {
+        usedSentences = [];
+        remaining = [...availableSentences];
+    }
+
+    const chosen = remaining[
+        Math.floor(Math.random() * remaining.length)
+    ];
+
+    usedSentences.push(chosen);
+
+    return chosen;
+}
+
+
+/* شروع بازی */
+
+document.getElementById("startBtn").addEventListener("click", function() {
+
+    const sign = signSelect.value;
+
+    if (!sign) {
+        alert("ابتدا یک نشانه انتخاب کن.");
+        return;
+    }
+
+    const hasSentences = signs
+        .slice(0, signs.indexOf(sign) + 1)
+        .some(s => sentenceBank[s] && sentenceBank[s].length > 0);
+
+    if (!hasSentences) {
+        alert("هنوز برای این نشانه جمله‌ای ثبت نشده است.");
+        return;
+    }
+
+    currentSign = sign;
+    usedSentences = [];
+
+    selectPage.classList.add("hidden");
+    gamePage.classList.remove("hidden");
+
+    gameTitle.textContent = "نشانه: " + currentSign + " | مرور نشانه‌های قبلی";
+
+    loadNewSentence();
+});
+
+
+/* بارگذاری جمله جدید */
+
+function loadNewSentence() {
+
+    clearTimeout(nextTimer);
+    isChecking = false;
+
+    currentSentence = chooseSentence(currentSign);
+
+    if (!currentSentence) return;
+
+    currentWords = currentSentence.trim().split(/\s+/);
+
+    words = currentWords.map((word, index) => ({
+        id: "word-" + index,
+        text: word
+    }));
+
+    shuffleWords();
+
+    feedback.textContent = "";
+    feedback.className = "feedback";
+
+    progressBar.style.width = "0%";
+
+    renderWords();
+}
+
+
+/* به‌هم‌ریختن کلمات */
+
+function shuffleWords() {
+
+    if (words.length < 2) return;
+
+    const original = words.map(w => w.id).join(",");
+
+    for (let i = words.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [words[i], words[j]] = [words[j], words[i]];
+    }
+
+    if (words.map(w => w.id).join(",") === original) {
+        [words[0], words[1]] = [words[1], words[0]];
+    }
+}
+
+
+/* نمایش کارت‌ها */
+
+function renderWords() {
+
+    wordArea.innerHTML = "";
+
+    words.forEach(item => {
+
+        const card = document.createElement("button");
+
+        card.className = "word-card";
+        card.textContent = item.text;
+        card.dataset.id = item.id;
+        card.type = "button";
+
+        card.addEventListener("pointerdown", function(event) {
+            startDrag(event, item, card);
+        });
+
+        wordArea.appendChild(card);
+    });
+}
+
+
+/* ساخت نشانگر */
+
+function createDropMarker() {
+
+    const marker = document.createElement("div");
+    marker.className = "drop-marker";
+    marker.setAttribute("aria-hidden", "true");
+
+    return marker;
+}
+
+
+/* تعیین محل نشانگر */
+
+function updateDropMarker(x, y) {
+
+    if (!activeDrag || !dropMarker) return;
+
+    const target = document.elementFromPoint(x, y);
+    const targetCard = target ? target.closest(".word-card") : null;
+
+    if (targetCard && targetCard !== activeDrag.source) {
+
+        const rect = targetCard.getBoundingClientRect();
+        const insertAfter = x < rect.left + rect.width / 2;
+
+        const reference = insertAfter
+            ? targetCard.nextSibling
+            : targetCard;
+
+        if (reference !== dropMarker) {
+            wordArea.insertBefore(dropMarker, reference);
+        }
+
+        return;
+    }
+
+    if (target && target.closest("#wordArea")) {
+
+        const cards = [...wordArea.querySelectorAll(".word-card")]
+            .filter(card => card !== activeDrag.source);
+
+        if (cards.length === 0) {
+            wordArea.appendChild(dropMarker);
+            return;
+        }
+
+        let nearestCard = null;
+        let nearestDistance = Infinity;
+
+        cards.forEach(card => {
+
+            const rect = card.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+
+            const distance =
+                Math.pow(centerX - x, 2) +
+                Math.pow(centerY - y, 2);
+
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearestCard = card;
+            }
+        });
+
+        if (nearestCard) {
+
+            const rect = nearestCard.getBoundingClientRect();
+            const insertAfter = x < rect.left + rect.width / 2;
+
+            wordArea.insertBefore(
+                dropMarker,
+                insertAfter ? nearestCard.nextSibling : nearestCard
+            );
+        }
+    }
+}
+
+
+/* شروع کشیدن کارت */
+
+function startDrag(event, item, card) {
+
+    if (isChecking) return;
+
+    if (event.button !== undefined && event.button !== 0) return;
+    if (activeDrag) return;
+
+    event.preventDefault();
+
+    const rect = card.getBoundingClientRect();
+    const ghost = card.cloneNode(true);
+
+    ghost.classList.add("drag-ghost");
+    ghost.style.width = rect.width + "px";
+    ghost.style.left = event.clientX + "px";
+    ghost.style.top = event.clientY + "px";
+
+    document.body.appendChild(ghost);
+    card.classList.add("drag-source");
+
+    dropMarker = createDropMarker();
+
+    activeDrag = {
+        id: item.id,
+        source: card,
+        ghost: ghost,
+        startX: event.clientX,
+        startY: event.clientY,
+        moved: false
+    };
+
+    wordArea.classList.add("dragging");
+
+    document.addEventListener("pointermove", moveDrag);
+    document.addEventListener("pointerup", endDrag);
+    document.addEventListener("pointercancel", cancelDrag);
+}
+
+
+/* حرکت کارت */
+
+function moveDrag(event) {
+
+    if (!activeDrag) return;
+
+    event.preventDefault();
+
+    const x = event.clientX;
+    const y = event.clientY;
+
+    if (
+        Math.abs(x - activeDrag.startX) > 4 ||
+        Math.abs(y - activeDrag.startY) > 4
+    ) {
+        activeDrag.moved = true;
+    }
+
+    activeDrag.ghost.style.left = x + "px";
+    activeDrag.ghost.style.top = y + "px";
+
+    if (activeDrag.moved) {
+        updateDropMarker(x, y);
+    }
+}
+
+
+/* پایان کشیدن کارت */
+
+function endDrag() {
+
+    if (!activeDrag) return;
+
+    const drag = activeDrag;
+    const moved = drag.moved;
+
+    drag.ghost.remove();
+    drag.source.classList.remove("drag-source");
+
+    if (moved && dropMarker && dropMarker.parentNode === wordArea) {
+
+        const children = [...wordArea.children];
+        const markerIndex = children.indexOf(dropMarker);
+
+        const newIndex = children
+            .slice(0, markerIndex)
+            .filter(element =>
+                element.classList.contains("word-card") &&
+                element.dataset.id !== drag.id
+            ).length;
+
+        const oldIndex = words.findIndex(w => w.id === drag.id);
+
+        if (oldIndex !== -1) {
+
+            const item = words.splice(oldIndex, 1)[0];
+
+            words.splice(
+                Math.max(0, Math.min(newIndex, words.length)),
+                0,
+                item
+            );
+        }
+    }
+
+    removeDragListeners();
+
+    activeDrag = null;
+
+    if (dropMarker) {
+        dropMarker.remove();
+        dropMarker = null;
+    }
+
+    wordArea.classList.remove("dragging");
+
+    if (moved) {
+        renderWords();
+        clearFeedback();
+    }
+}
+
+
+/* لغو کشیدن */
+
+function cancelDrag() {
+
+    if (!activeDrag) return;
+
+    activeDrag.ghost.remove();
+    activeDrag.source.classList.remove("drag-source");
+
+    if (dropMarker) {
+        dropMarker.remove();
+        dropMarker = null;
+    }
+
+    removeDragListeners();
+
+    activeDrag = null;
+
+    wordArea.classList.remove("dragging");
+
+    renderWords();
+}
+
+
+function removeDragListeners() {
+
+    document.removeEventListener("pointermove", moveDrag);
+    document.removeEventListener("pointerup", endDrag);
+    document.removeEventListener("pointercancel", cancelDrag);
+}
+
+
+/* پاک کردن بازخورد */
+
+function clearFeedback() {
+
+    feedback.textContent = "";
+    feedback.className = "feedback";
+
+    wordArea.classList.remove("flash-correct", "flash-wrong");
+}
+
+
+/* بررسی پاسخ */
+
+document.getElementById("checkBtn").addEventListener("click", checkAnswer);
+
+function checkAnswer() {
+
+    if (isChecking) return;
+
+    const userAnswer = words.map(w => w.text).join(" ");
+
+    if (userAnswer === currentSentence) {
+        showCorrect();
+    } else {
+        showWrong();
+    }
+}
+
+
+/* پاسخ درست */
+
+function showCorrect() {
+
+    isChecking = true;
+
+    feedback.textContent = "آفرین! درست است 🌟";
+    feedback.className = "feedback correct";
+
+    wordArea.classList.remove("flash-wrong");
+    wordArea.classList.add("flash-correct");
+
+    progressBar.style.width = "100%";
+
+    nextTimer = setTimeout(() => {
+        wordArea.classList.remove("flash-correct");
+        loadNewSentence();
+    }, 650);
+}
+
+
+/* پاسخ نادرست */
+
+function showWrong() {
+
+    feedback.textContent = "دوباره تلاش کن 🌱";
+    feedback.className = "feedback wrong";
+
+    wordArea.classList.remove("flash-correct", "flash-wrong");
+
+    void wordArea.offsetWidth;
+
+    wordArea.classList.add("flash-wrong");
+
+    setTimeout(() => {
+        wordArea.classList.remove("flash-wrong");
+    }, 200);
+}
+
+
+/* به‌هم‌ریختن دوباره */
+
+document.getElementById("resetBtn").addEventListener("click", function() {
+
+    clearTimeout(nextTimer);
+    isChecking = false;
+
+    shuffleWords();
+    clearFeedback();
+
+    progressBar.style.width = "0%";
+
+    renderWords();
+});
+
+
+/* جمله بعدی */
+
+document.getElementById("newSentenceBtn").addEventListener("click", function() {
+    loadNewSentence();
+});
+
+
+/* بازگشت */
+
+document.getElementById("backBtn").addEventListener("click", function() {
+
+    clearTimeout(nextTimer);
+
+    if (activeDrag) {
+        cancelDrag();
+    }
+
+    isChecking = false;
+
+    gamePage.classList.add("hidden");
+    selectPage.classList.remove("hidden");
+
+    clearFeedback();
+});
+
+</script>
+
+</body>
+</html>
