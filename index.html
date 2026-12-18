@@ -420,6 +420,26 @@ select {
         font-size: 18px;
     }
 }
+    /* بزرگ‌تر کردن نوشته کارت‌ها */
+.word-card,
+.drag-ghost {
+    font-family: "MjFaraz", Tahoma, sans-serif !important;
+    font-size: 30px !important;
+    font-weight: normal;
+    line-height: 1.8;
+    padding: 16px 22px !important;
+    min-height: 70px !important;
+}
+
+/* اندازه نوشته در صفحه‌های کوچک */
+@media (max-width: 480px) {
+    .word-card,
+    .drag-ghost {
+        font-size: 28px !important;
+        padding: 15px 20px !important;
+        min-height: 66px !important;
+    }
+}
 </style>
 </head>
 
